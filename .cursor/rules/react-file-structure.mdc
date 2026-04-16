@@ -1,0 +1,14 @@
+---
+description: Enforce React file size and component separation
+globs: src/**/*.{js,jsx,ts,tsx}
+alwaysApply: true
+---
+# React Structure Rule
+
+- Keep each source file under 200 lines.
+- If a file reaches 200 lines, split it into smaller components.
+- Prefer one exported component per file.
+- Page files should mostly compose imported components.
+- Move large constants/data/config into separate files.
+- Move reusable logic into hooks/util files.
+- Avoid placing multiple major sections in one component file.

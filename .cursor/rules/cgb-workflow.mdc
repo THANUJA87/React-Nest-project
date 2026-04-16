@@ -1,0 +1,51 @@
+---
+description: Enforce CGB-first workflow for code edits and impact analysis
+alwaysApply: true
+---
+
+# CGB Workflow Rule (Project-Wide)
+
+Use `cgb-*` tools as the primary source of structural context before code edits.
+
+## Tool Mapping
+
+| Situation | Required tool | Why |
+|---|---|---|
+| Before editing any `.cs` file | `cgb_bundle` | Refresh local graph context first |
+| Planned change may affect multiple files/modules | `cgb_impact` | Identify blast radius and dependent files |
+| Need to find classes/interfaces/usages | `cgb_search` | Semantic/symbol-aware search over graph |
+| Need to understand relationship between two files | `cgb_path` | Dependency path and structural linkage |
+| Work touches `lang/`, `locale/`, or `i18n/` | Skip by default | Avoid translation churn unless user requests |
+
+## Required Workflow For Edit Tasks
+
+1. **Scope check**
+   - Confirm target files and change intent.
+   - If any target is a `.cs` file, run `cgb_bundle` first.
+
+2. **Impact check**
+   - If edits are not isolated to one file, run `cgb_impact` before modifying code.
+   - Include all impacted files in the plan.
+
+3. **Discovery**
+   - Use `cgb_search` to locate relevant classes/interfaces/contracts.
+   - Do not use grep-first for symbol discovery.
+
+4. **Relationship validation**
+   - When two files/components interact, run `cgb_path` to confirm how they connect.
+
+5. **Edit execution**
+   - Make minimal, scoped edits using discovered impact/path context.
+   - Avoid touching `lang/`, `locale/`, `i18n/` unless explicitly requested by the user.
+
+6. **Post-edit sanity**
+   - Re-check impacted areas identified by `cgb_impact`.
+   - Ensure no unintended cross-module changes.
+
+## Never Do This
+
+- Never edit a `.cs` file before running `cgb_bundle`.
+- Never make multi-file refactors without a prior `cgb_impact` run.
+- Never default to grep/ripgrep for class/interface discovery when `cgb_search` is available.
+- Never assume two files are related without checking `cgb_path`.
+- Never modify `lang/`, `locale/`, or `i18n/` folders unless the user explicitly asks.
